@@ -1,0 +1,42 @@
+# Sensitive credentials and secrets (CRITICAL)
+*.pem
+*.key
+*.pub
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.p12
+*.pfx
+.ssh/
+.gnupg/
+.git-credentials
+.netrc
+.env*
+*.env
+*.secret
+
+# History and caches
+*.history
+.bash_history*
+.zsh_history*
+.node_repl_history
+.python_history
+.cache/
+__pycache__/
+*.pyc
+
+# Tokens & specific tool auths
+.gemini/
+.claude/
+.copilot/
+.kaggle/
+.docker/config.json
+.aws/
+.dbt/profiles.yml
+
+# Temporary and swap files
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store

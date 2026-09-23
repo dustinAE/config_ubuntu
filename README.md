@@ -1,0 +1,105 @@
+# Ubuntu System Configuration & Dotfiles Backup
+
+Repository lưu trữ cấu hình môi trường, danh sách phần mềm và thiết lập giao diện cá nhân trên Ubuntu. Được thiết kế với tính năng tự động đóng gói (**backup**) và tự động khôi phục (**restore**) khi cài lại máy hoặc chuyển sang máy tính mới.
+
+---
+
+## 📁 Cấu trúc thư mục
+
+```text
+config_ubuntu/
+├── .gitignore               # Bộ lọc chặn rò rỉ secret, key, token, history
+├── README.md                # Tài liệu hướng dẫn sử dụng
+├── backup.sh                # Script tự động thu thập cấu hình từ máy hiện tại
+├── install.sh               # Script tự động cài đặt & khôi phục trên máy mới
+├── packages/                # Danh sách phần mềm APT, Snap, Flatpak
+│   ├── apt_manual_packages.txt
+│   ├── dpkg_selections.txt
+│   └── snap_packages.txt
+├── shell/                   # Cấu hình Shell & Terminal
+│   ├── .bashrc
+│   ├── .profile
+│   ├── .bash_aliases
+│   ├── .gitconfig (an toàn, không chứa credentials)
+│   └── starship.toml (nếu có)
+├── desktop/                 # Cấu hình giao diện Desktop (GNOME / Dconf)
+│   ├── gnome_settings.dconf
+│   └── theme_summary.txt
+├── vscode/                  # Cấu hình Visual Studio Code
+│   ├── settings.json
+│   ├── keybindings.json
+│   └── extensions.txt
+└── cursor/                  # Cấu hình Cursor Editor (nếu có)
+    ├── settings.json
+    ├── keybindings.json
+    └── extensions.txt
+```
+
+---
+
+## 🚀 Cách sử dụng
+
+### 1. Đóng gói cấu hình từ máy hiện tại (Backup)
+
+Mở terminal thông thường trên máy Ubuntu và chạy:
+
+```bash
+cd ~/config_ubuntu
+chmod +x backup.sh install.sh
+./backup.sh
+```
+
+Script sẽ tự động:
+1. Xuất danh sách toàn bộ các package APT và Snap bạn đã cài đặt thủ công.
+2. Sao chép các file cấu hình Shell (`.bashrc`, `.profile`, `.bash_aliases`, `.gitconfig` đã lọc sạch thông tin nhạy cảm).
+3. Xuất toàn bộ giao diện GNOME/Dconf (theme MacTahoe, icon, phím tắt, dock...).
+4. Xuất settings và danh sách extensions của VS Code / Cursor.
+5. Quét bảo mật tự động kiểm tra rò rỉ API key / Private key trước khi lưu.
+
+### 2. Đẩy cấu hình lên GitHub (Push)
+
+Sau khi `backup.sh` chạy xong và kiểm tra an toàn:
+
+```bash
+git add .
+git commit -m "feat: backup ubuntu system settings and dotfiles"
+git push -u origin main
+```
+
+*(Nếu GitHub yêu cầu đăng nhập, bạn sử dụng Personal Access Token - PAT hoặc SSH Key của mình).*
+
+---
+
+## 🔄 Cách khôi phục trên máy mới (Restore / Setup)
+
+Khi bạn cài lại Ubuntu hoặc chuyển sang máy tính mới:
+
+1. Cài đặt `git` nếu chưa có:
+   ```bash
+   sudo apt update && sudo apt install -y git
+   ```
+2. Clone repository này về:
+   ```bash
+   git clone https://github.com/tranduc2204/config_ubuntu.git ~/config_ubuntu
+   cd ~/config_ubuntu
+   chmod +x install.sh
+   ```
+3. Chạy script khôi phục:
+   ```bash
+   ./install.sh
+   ```
+   Script sẽ hỏi xác nhận và tự động:
+   * Cài đặt lại các gói APT từ danh sách.
+   * Sao lưu cấu hình cũ (nếu có) rồi áp dụng cấu hình shell `.bashrc`, `.profile`.
+   * Nạp lại giao diện GNOME, phím tắt, dock.
+   * Khôi phục settings của VS Code và tự động cài lại toàn bộ extensions.
+
+---
+
+## 🔒 An toàn & Bảo mật
+* File `.gitignore` đã được cấu hình chặt chẽ để **loại trừ tuyệt đối**:
+  * Private SSH keys (`~/.ssh/id_*`)
+  * Git credentials (`~/.git-credentials`)
+  * AI & Cloud auth (`~/.gemini`, `~/.claude`, `~/.docker`, `~/.aws`, `~/.kaggle`)
+  * File lịch sử lệnh chứa password (`.bash_history`, `.zsh_history`)
+* Script `backup.sh` tích hợp sẵn bộ lọc phát hiện chuỗi nghi vấn API Key trước khi commit.

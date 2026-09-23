@@ -1,0 +1,5 @@
+GTK Theme: 'Yaru-viridian'
+Icon Theme: 'Yaru-viridian'
+Cursor Theme: 'Yaru'
+Font: 'JetBrains Mono Medium 11'
+Monospace Font: 'JetBrains Mono 13'
