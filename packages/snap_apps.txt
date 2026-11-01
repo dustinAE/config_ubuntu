@@ -1,0 +1,17 @@
+antigravity latest/stable classic
+antigravity-cli latest/stable -
+brave latest/stable -
+chromium latest/stable -
+codex latest/stable -
+cups latest/stable -
+drawio latest/stable -
+duckdb latest/stable -
+firefox latest/stable -
+firmware-updater 1/stable -
+notepad-plus-plus latest/stable -
+notion-desktop latest/stable -
+postman latest/stable -
+snap-store 2/stable -
+snapd-desktop-integration latest/stable -
+spotify latest/stable -
+thunderbird latest/stable -

@@ -56,11 +56,61 @@ if command -v snap &>/dev/null; then
     fi
 fi
 
-# Flatpak (nếu có)
+# Snap apps để cài lại: "tên channel classic|-" (bỏ base/runtime, snap sẽ tự kéo về)
+if command -v snap &>/dev/null; then
+    SNAP_SKIP='^(bare|snapd|core[0-9]*|gnome-[0-9].*|gtk-common-themes|mesa-.*|wine-platform.*|gaming-graphics-.*)$'
+    snap list 2>/dev/null | tail -n +2 | awk -v skip="$SNAP_SKIP" '
+        $1 !~ skip {
+            ch = $4; sub(/\/…$/, "", ch); n = split(ch, p, "/"); if (n > 2) ch = p[1] "/" p[2]
+            print $1, ch, ($NF ~ /classic/ ? "classic" : "-")
+        }' > "$REPO_DIR/packages/snap_apps.txt"
+    echo -e "  ${GREEN}✓${NC} Đã lưu danh sách Snap apps để cài lại ($(wc -l < "$REPO_DIR/packages/snap_apps.txt") apps)"
+fi
+
+# Flatpak (nếu có): "app_id remote"
 if command -v flatpak &>/dev/null; then
-    flatpak list --app --columns=application > "$REPO_DIR/packages/flatpak_packages.txt" 2>/dev/null || true
+    flatpak list --app --columns=application,origin > "$REPO_DIR/packages/flatpak_packages.txt" 2>/dev/null || true
     echo -e "  ${GREEN}✓${NC} Đã lưu danh sách Flatpak packages"
 fi
+
+# Repo APT bên thứ ba (Chrome, VS Code, Docker, Cursor, PPA...) + khoá ký của chúng.
+# Khoá được lưu với tên mã hoá đường dẫn: /usr/share/keyrings/x.gpg -> usr__share__keyrings__x.gpg.keyring
+if [ -d /etc/apt/sources.list.d ]; then
+    rm -rf "$REPO_DIR/packages/apt-sources" "$REPO_DIR/packages/apt-keyrings"
+    mkdir -p "$REPO_DIR/packages/apt-sources" "$REPO_DIR/packages/apt-keyrings"
+    for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+        [ -f "$f" ] || continue
+        case "$(basename "$f")" in ubuntu.sources|d-apt.list) continue ;; esac
+        keys=$(grep -oiE 'signed-by[=:] *(/[^] ]+)' "$f" | sed -E 's/^[^/]*//')
+        missing=0
+        for key in $keys; do [ -r "$key" ] || missing=1; done
+        if [ $missing -eq 1 ]; then
+            echo -e "  ${YELLOW}⚠ Bỏ qua repo $(basename "$f") (thiếu khoá ký trên máy này)${NC}"
+            continue
+        fi
+        cp "$f" "$REPO_DIR/packages/apt-sources/"
+        for key in $keys; do
+            cp "$key" "$REPO_DIR/packages/apt-keyrings/$(echo "${key#/}" | sed 's#/#__#g').keyring"
+        done
+    done
+    echo -e "  ${GREEN}✓${NC} Đã lưu $(ls "$REPO_DIR/packages/apt-sources" | wc -l) repo APT bên thứ ba và $(ls "$REPO_DIR/packages/apt-keyrings" | wc -l) khoá ký"
+fi
+
+# Gói APT cài từ file .deb tải tay (không có repo nào cung cấp) -> phải tải lại thủ công
+if [ -f "$REPO_DIR/packages/apt_manual_packages.txt" ]; then
+    : > "$REPO_DIR/packages/manual_debs.txt"
+    while read -r p; do
+        pol=$(apt-cache policy "$p" 2>/dev/null)
+        if echo "$pol" | grep -q '/var/lib/dpkg/status' && ! echo "$pol" | grep -qE 'https?://'; then
+            echo "$p" >> "$REPO_DIR/packages/manual_debs.txt"
+        fi
+    done < "$REPO_DIR/packages/apt_manual_packages.txt"
+    echo -e "  ${GREEN}✓${NC} Đã ghi danh sách gói .deb tải tay ($(wc -l < "$REPO_DIR/packages/manual_debs.txt") gói)"
+fi
+
+# AppImage (chỉ lưu tên file, phải tải lại thủ công)
+find "$HOME/Applications" "$HOME/AppImages" -maxdepth 1 -iname '*.appimage' -printf '%f\n' 2>/dev/null | sort > "$REPO_DIR/packages/appimages.txt"
+echo -e "  ${GREEN}✓${NC} Đã ghi danh sách AppImage ($(wc -l < "$REPO_DIR/packages/appimages.txt") file)"
 
 # ------------------------------------------------------------------------------
 # 2. SAO LƯU CẤU HÌNH SHELL & TERMINAL
@@ -113,6 +163,20 @@ Monospace Font: $(gsettings get org.gnome.desktop.interface monospace-font-name 
 EOF
     echo -e "  ${GREEN}✓${NC} Đã ghi tóm tắt thông tin Theme & Font"
 fi
+
+# GNOME extensions cài thêm (UUID), install.sh sẽ tải bản hợp lệ từ extensions.gnome.org
+if [ -d "$HOME/.local/share/gnome-shell/extensions" ]; then
+    ls "$HOME/.local/share/gnome-shell/extensions" | sort > "$REPO_DIR/desktop/gnome_extensions.txt"
+    echo -e "  ${GREEN}✓${NC} Đã lưu danh sách GNOME extensions ($(wc -l < "$REPO_DIR/desktop/gnome_extensions.txt") extensions)"
+fi
+
+# Shell theme tự tạo (vd. Yaru-viridian-greenpanel: thanh trên xanh lá đậm)
+for t in "$HOME"/.themes/Yaru-*; do
+    [ -f "$t/gnome-shell/gnome-shell.css" ] || continue
+    mkdir -p "$REPO_DIR/desktop/themes/$(basename "$t")/gnome-shell"
+    cp "$t/gnome-shell/gnome-shell.css" "$REPO_DIR/desktop/themes/$(basename "$t")/gnome-shell/"
+    echo -e "  ${GREEN}✓${NC} Đã lưu shell theme tự tạo $(basename "$t")"
+done
 
 # ------------------------------------------------------------------------------
 # 4. SAO LƯU VS CODE & CURSOR SETTINGS

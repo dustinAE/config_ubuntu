@@ -1,0 +1,6 @@
+anydesk
+docker-desktop
+genoffice
+klipr
+onlyoffice-desktopeditors
+wps-office

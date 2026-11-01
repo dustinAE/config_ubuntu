@@ -1,0 +1,8 @@
+apps-menu@gnome-shell-extensions.gcampax.github.com
+compiz-alike-magic-lamp-effect@hermes83.github.com
+compiz-windows-effect@hermes83.github.com
+CoverflowAltTab@palatis.blogspot.com
+space-bar@luchrioh
+user-theme@gnome-shell-extensions.gcampax.github.com
+Vitals@CoreCoding.com
+wack-lockscreen-clock@rinzler69-wastaken.github.com

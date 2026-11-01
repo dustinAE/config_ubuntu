@@ -15,7 +15,13 @@ config_ubuntu/
 ├── packages/                # Danh sách phần mềm APT, Snap, Flatpak
 │   ├── apt_manual_packages.txt
 │   ├── dpkg_selections.txt
-│   └── snap_packages.txt
+│   ├── apt-sources/         # Repo APT bên thứ ba (Chrome, VS Code, Docker, Cursor, PPA...)
+│   ├── apt-keyrings/        # Khoá ký công khai của các repo trên
+│   ├── manual_debs.txt      # Ứng dụng cài từ file .deb tải tay (phải tải lại thủ công)
+│   ├── snap_packages.txt    # snap list đầy đủ (tham khảo)
+│   ├── snap_apps.txt        # Snap apps để cài lại: tên, channel, classic
+│   ├── flatpak_packages.txt # Flatpak apps: app id, remote
+│   └── appimages.txt        # AppImage (phải tải lại thủ công)
 ├── shell/                   # Cấu hình Shell & Terminal
 │   ├── .bashrc
 │   ├── .profile
@@ -24,6 +30,8 @@ config_ubuntu/
 │   └── starship.toml (nếu có)
 ├── desktop/                 # Cấu hình giao diện Desktop (GNOME / Dconf)
 │   ├── gnome_settings.dconf
+│   ├── gnome_extensions.txt # UUID các GNOME extensions cài thêm
+│   ├── themes/              # Shell theme tự tạo (thanh trên xanh lá đậm)
 │   └── theme_summary.txt
 ├── vscode/                  # Cấu hình Visual Studio Code
 │   ├── settings.json
@@ -89,10 +97,16 @@ Khi bạn cài lại Ubuntu hoặc chuyển sang máy tính mới:
    ./install.sh
    ```
    Script sẽ hỏi xác nhận và tự động:
-   * Cài đặt lại các gói APT từ danh sách.
+   * Thêm lại các repo APT bên thứ ba + khoá ký, rồi cài lại các gói APT (gói nào lỗi thì bỏ qua, không dừng cả quá trình). Driver NVIDIA/kernel được bỏ qua để Ubuntu tự chọn (`sudo ubuntu-drivers install`).
+   * Cài lại Snap apps (đúng channel, tự thêm `--classic` khi cần) và Flatpak apps (Flathub).
    * Sao lưu cấu hình cũ (nếu có) rồi áp dụng cấu hình shell `.bashrc`, `.profile`.
-   * Nạp lại giao diện GNOME, phím tắt, dock.
-   * Khôi phục settings của VS Code và tự động cài lại toàn bộ extensions.
+   * Cài theme + icon MacTahoe và chép shell theme tự tạo vào `~/.themes`.
+   * Tải và cài lại GNOME extensions từ extensions.gnome.org (bản hợp với phiên bản GNOME của máy mới).
+   * Nạp lại giao diện GNOME, phím tắt, dock (bản dconf cũ được backup trước).
+   * Khôi phục settings + keybindings và cài lại extensions của VS Code và Cursor.
+   * Cuối cùng in ra danh sách mục cài lỗi, các file `.deb` và AppImage cần tải tay.
+
+   Sau khi chạy xong, **đăng xuất và đăng nhập lại** để theme và extensions có hiệu lực.
 
 ---
 

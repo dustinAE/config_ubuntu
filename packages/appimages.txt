@@ -1,0 +1,2 @@
+paymo-track.AppImage
+zalo.appimage
