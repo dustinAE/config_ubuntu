@@ -1,0 +1,6 @@
+/* Yaru-viridian shell theme with a dark green top bar matching the dock */
+@import url("file:///usr/share/gnome-shell/theme/Yaru-viridian/gnome-shell.css");
+
+#panel {
+  background-color: #0B3D1A;
+}

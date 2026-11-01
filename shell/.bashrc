@@ -121,3 +121,9 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 # add this code to brief location path . dustin 07-9-2026
 PROMPT_DIRTRIM=2
+# Added by dbt v2 extension (ensure dbt binary dir on PATH)
+if [[ ":$PATH:" != *":/home/dustin/.local/bin:"* ]]; then
+  export PATH=/home/dustin/.local/bin:"$PATH"
+fi
+# Added by dbt v2 extension
+alias dbtf=/home/dustin/.local/bin/dbt
